@@ -7,7 +7,7 @@ garage:
       pvc_size: "1Gi"
       mount_path: /var/lib/garage/meta
     - pvc_name: "garage-data-pvc"
-      pvc_size: "20Gi"
+      pvc_size: "60Gi"
       mount_path: /var/lib/garage/data
 
 image:
@@ -67,7 +67,7 @@ ingress:
     # kubernetes.io/ingress.class: nginx
     # kubernetes.io/tls-acme: "true"
   hosts:
-    - host: devimg.nycmesh.net # This will get overridden. Set Values.ingress.hosts[0].host
+    - host: placeholder # This will get overridden. Set Values.ingress.hosts[0].host
       paths:
         - path: /
           pathType: Prefix 
@@ -77,10 +77,6 @@ ingress:
   #      - chart-example.local
 
 resources:
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
   limits:
     cpu: 2
     memory: 2Gi
