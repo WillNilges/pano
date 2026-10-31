@@ -1,0 +1,3 @@
+secrets.yaml
+secrets-dev*.yaml
+secrets-prod*.yaml

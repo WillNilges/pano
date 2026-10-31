@@ -1,0 +1,31 @@
+app: postgres
+namespace: postgres
+
+services:
+- name: postgres
+  protocol: TCP
+  port: 5432
+  targetDeployment: postgres
+  addIngress: false
+  fqdn: postgres.willard.gay
+
+postgres:
+  pvc:
+    - pvc_name: "postgres-pvc"
+      pvc_size: "10Gi"
+      mount_path: /var/lib/postgresql/
+
+statefulsets:
+- name: postgres
+  image: docker.io/postgres@sha256:979bccfde35445db618c65107d27d08c6c21339d8dc3ad4c830c6633947be0e4 # postgres:18.6
+  secretRef: pg-secrets
+  ports:
+  - containerPort: 5432
+    name: postgres
+  volumes:
+  - name: postgres-pvc
+    mountPath: /var/lib/postgresql/
+  securityContext:
+    runAsUser: 2003
+    runAsGroup: 2003
+
