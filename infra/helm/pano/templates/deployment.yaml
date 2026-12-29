@@ -13,9 +13,16 @@ spec:
       {{- include "pano.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
+      {{- if or .Values.podAnnotations .Values.openbao.enabled }}
       annotations:
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.openbao.enabled }}
+        # OpenBao agent injector: render each secret from the KV path into an
+        # ephemeral volume at openbao.secretVolumePath before the container starts.
+        {{- include "pano.openbaoAnnotations" . | nindent 8 }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "pano.labels" . | nindent 8 }}
@@ -38,7 +45,7 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.image.repository }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}{{- if .Values.image.digest }}@{{ .Values.image.digest }}{{ end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -64,8 +71,11 @@ spec:
           envFrom:
             - configMapRef:
                 name: pano-config
+            {{- if not .Values.openbao.enabled }}
+            # Legacy: in-chart Kubernetes Secret for clusters without OpenBao.
             - secretRef:
                 name: pano-secrets
+            {{- end }}
       volumes:
         {{- range .Values.pano.pvc }}
         - name: {{ .pvc_name }}-vol

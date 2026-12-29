@@ -60,3 +60,26 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+OpenBao agent-injector annotations.
+
+Rendered into pod metadata (deployment and cronjob) so the injector sidecar
+writes each configured secret to <secretVolumePath>/<KEY> before the container
+starts. The consul templates themselves come from .Values.openbao.secrets,
+which Helm never processes.
+
+Callers must nindent the result to match their pod metadata depth.
+*/}}
+{{- define "pano.openbaoAnnotations" -}}
+vault.hashicorp.com/agent-inject: "true"
+vault.hashicorp.com/role: {{ .Values.openbao.role | quote }}
+vault.hashicorp.com/secret-volume-path: {{ .Values.openbao.secretVolumePath | quote }}
+{{- range $name, $template := .Values.openbao.secrets }}
+vault.hashicorp.com/agent-inject-secret-{{ $name }}: {{ $.Values.openbao.secretPath | quote }}
+vault.hashicorp.com/agent-inject-file-{{ $name }}: {{ $name }}
+vault.hashicorp.com/agent-inject-perms-{{ $name }}: "0600"
+vault.hashicorp.com/agent-inject-template-{{ $name }}: |
+{{- $template | nindent 2 }}
+{{- end }}
+{{- end }}

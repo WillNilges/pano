@@ -7,7 +7,10 @@ replicaCount: 1
 
 # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:
-  repository: "willnilges/pano:dev3"
+  repository: "willnilges/pano"
+  tag: "main"
+  # Set by CI (--set image.digest=...) to pin the exact build.
+  digest: ""
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
 
@@ -16,6 +19,75 @@ imagePullSecrets: []
 # This is to override the chart name.
 nameOverride: ""
 fullnameOverride: ""
+
+# Secrets live in OpenBao (bao.mesh.nycmesh.net), not in this chart and not in
+# a Kubernetes Secret. The openbao-agent-injector admission webhook already
+# running in the cluster attaches an OpenBao agent to the pod and renders every
+# key below into a file at <secretVolumePath>/<KEY> before the container starts.
+# src/settings.py reads those files and falls back to the environment for local
+# dev. Bootstrap the KV path, ACL policy and auth role with:
+#   infra/scripts/openbao_bootstrap_pano.sh prod3 --from-env .env
+openbao:
+  # Off by default so clusters without OpenBao (dev3, prod1) keep using the
+  # in-chart Kubernetes Secret. Turn it on per cluster in values-<cluster>.yaml.
+  enabled: false
+  # OpenBao Kubernetes-auth role, bound to the pano ServiceAccount + namespace.
+  role: prod3-pano
+  # KV v2 API path. For mount "kv" at path "prod3/pano" that is kv/data/... .
+  secretPath: kv/data/prod3/pano
+  # Where the injector mounts the rendered files.
+  secretVolumePath: /vault/secrets
+  # KEY -> consul template that writes just the raw value to a file named KEY.
+  # Helm never processes values, so these {{ }} blocks pass through untouched.
+  secrets:
+    PG_CONN: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.PG_CONN }}
+      {{- end }}
+    GARAGE_URL: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GARAGE_URL }}
+      {{- end }}
+    GARAGE_API_KEY: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GARAGE_API_KEY }}
+      {{- end }}
+    GARAGE_SECRET: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GARAGE_SECRET }}
+      {{- end }}
+    GARAGE_BUCKET: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GARAGE_BUCKET }}
+      {{- end }}
+    GARAGE_SECURE: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GARAGE_SECURE }}
+      {{- end }}
+    MESHDB_ENDPOINT: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.MESHDB_ENDPOINT }}
+      {{- end }}
+    MESHDB_TOKEN: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.MESHDB_TOKEN }}
+      {{- end }}
+    GOOGLE_CLIENT_ID: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GOOGLE_CLIENT_ID }}
+      {{- end }}
+    GOOGLE_CLIENT_SECRET: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.GOOGLE_CLIENT_SECRET }}
+      {{- end }}
+    PANO_FRONTEND_REDIRECT_URL: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.PANO_FRONTEND_REDIRECT_URL }}
+      {{- end }}
+    NODE_DB_PATH: |
+      {{- with secret "kv/data/prod3/pano" -}}
+      {{ .Data.data.NODE_DB_PATH }}
+      {{- end }}
 
 # This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
 serviceAccount:
@@ -26,8 +98,9 @@ serviceAccount:
   # Annotations to add to the service account
   annotations: {}
   # The name of the service account to use.
-  # If not set and create is true, a name is generated using the fullname template
-  name: ""
+  # Pin it: the OpenBao injector authenticates with the pod's ServiceAccount,
+  # and the auth role is bound to this exact name ("pano" in namespace "pano").
+  name: "pano"
 
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/

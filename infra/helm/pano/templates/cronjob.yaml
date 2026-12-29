@@ -2,15 +2,24 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: import-panoramas-from-node-db
+  namespace: {{ .Values.namespace }}
 spec:
   schedule: "0 0 * * *"
   jobTemplate:
     spec:
       template:
+        metadata:
+          {{- if .Values.openbao.enabled }}
+          annotations:
+            # Same OpenBao injection as the API deployment. The job pod uses the
+            # pano ServiceAccount, which is what the auth role is bound to.
+            {{- include "pano.openbaoAnnotations" . | nindent 12 }}
+          {{- end }}
         spec:
+          serviceAccountName: {{ include "pano.serviceAccountName" . }}
           containers:
           - name: import-panoramas-from-node-db
-            image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}{{- if .Values.image.digest }}@{{ .Values.image.digest }}{{ end }}"
             imagePullPolicy: IfNotPresent
             command:
             - /usr/local/bin/python
@@ -19,8 +28,11 @@ spec:
             envFrom:
               - configMapRef:
                   name: pano-config
+              {{- if not .Values.openbao.enabled }}
+              # Legacy: in-chart Kubernetes Secret for clusters without OpenBao.
               - secretRef:
                   name: pano-secrets
+              {{- end }}
           restartPolicy: Never
           concurrencyPolicy: Forbid
           backoffLimit: 0
