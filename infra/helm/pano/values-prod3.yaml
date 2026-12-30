@@ -6,7 +6,7 @@ namespace: pano
 environment: prod3
 
 image:
-  repository: "nycmeshnet/pano"
+  repository: "registry.mesh.nycmesh.net/nycmeshnet/pano"
   tag: "wdn-jobs-huh"
 
 openbao:

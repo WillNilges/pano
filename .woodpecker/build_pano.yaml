@@ -7,12 +7,6 @@ matrix:
   ENV: [prod3]
 
 steps:
-  - name: echo_variables
-    image: debian:trixie-slim
-    commands:
-      - echo $${CI_REPO}
-      - echo $${CI_COMMIT_BRANCH}
-
   - name: build_pano
     image: woodpeckerci/plugin-kaniko
     settings:
