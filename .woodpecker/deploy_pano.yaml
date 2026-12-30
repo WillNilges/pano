@@ -31,4 +31,5 @@ steps:
 
       - cd infra/helm
       - helm --namespace pano upgrade --install pano -f pano/values-${ENV}.yaml pano
+      - kubectl --namespace pano rollout restart deploy pano
 
