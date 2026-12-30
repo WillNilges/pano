@@ -7,9 +7,11 @@ matrix:
   ENV: [prod3]
 
 steps:
-  - name: build_pano
-    image: debian:trixie-slim
-    commands:
-      - apt-get update && apt-get install -y podman
-      - podman build . --tag $${CI_REPO}:$${CI_COMMIT_BRANCH}
-      - podman image push registry.mesh.nycmesh.net/$${CI_REPO}:$${CI_COMMIT_BRANCH}
+- name: build_pano
+  image: woodpeckerci/plugin-kaniko
+  settings:
+    registry: registry.mesh.nycmesh.net
+    #repo:
+    tags: $${CI_REPO}:$${CI_COMMIT_BRANCH}
+    cache: true
+    skip_tls_verify: false # set to true for testing registries ONLY with self-signed certs

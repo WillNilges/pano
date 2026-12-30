@@ -6,6 +6,9 @@ when:
 matrix:
   ENV: [prod3]
 
+depends_on:
+  - build_pano
+
 steps:
   - name: deploy_pano
     image: debian:trixie-slim
