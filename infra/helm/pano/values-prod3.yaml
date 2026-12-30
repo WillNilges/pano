@@ -6,8 +6,8 @@ namespace: pano
 environment: prod3
 
 image:
-  repository: "willnilges/pano"
-  tag: "latest"
+  repository: "nycmeshnet/pano"
+  tag: "wdn/jobs-huh"
 
 openbao:
   enabled: true
