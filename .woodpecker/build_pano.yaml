@@ -12,6 +12,6 @@ steps:
   settings:
     registry: registry.mesh.nycmesh.net
     repo: $${CI_REPO}
-    tags: $${CI_COMMIT_BRANCH}
+    tags: $${CI_COMMIT_BRANCH//\//-}
     cache: true
     skip_tls_verify: false # set to true for testing registries ONLY with self-signed certs
