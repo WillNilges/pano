@@ -7,7 +7,7 @@ environment: prod3
 
 image:
   repository: "nycmeshnet/pano"
-  tag: "wdn/jobs-huh"
+  tag: "wdn-jobs-huh"
 
 openbao:
   enabled: true
