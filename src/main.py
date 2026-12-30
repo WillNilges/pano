@@ -23,7 +23,7 @@ from flask_login import (
 from werkzeug.utils import secure_filename
 
 from pano import Pano
-from settings import UPLOAD_DIRECTORY, WORKING_DIRECTORY
+from settings import UPLOAD_DIRECTORY, WORKING_DIRECTORY, secret
 from models.user import User
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
@@ -68,8 +68,8 @@ google = oauth.register(
     name="google",
     server_metadata_url=CONF_URL,
     # Collect client_id and client secret from google auth api
-    client_id=os.environ.get("GOOGLE_CLIENT_ID"),
-    client_secret=os.environ.get("GOOGLE_CLIENT_SECRET"),
+    client_id=secret("GOOGLE_CLIENT_ID"),
+    client_secret=secret("GOOGLE_CLIENT_SECRET"),
     client_kwargs={"scope": "openid email profile"},
 )
 
@@ -382,7 +382,7 @@ def home():
     if not current_user.is_authenticated:
         return "whats up dog (<a href='/login/google'>click here to login</a>)"
 
-    pano_frontend_redirect_url = os.getenv("PANO_FRONTEND_REDIRECT_URL")
+    pano_frontend_redirect_url = secret("PANO_FRONTEND_REDIRECT_URL", None)
     if pano_frontend_redirect_url:
         return redirect(pano_frontend_redirect_url, 302)
 

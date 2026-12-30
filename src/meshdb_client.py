@@ -1,5 +1,4 @@
 import logging
-import os
 
 from pymeshdb.api.buildings_api import BuildingsApi
 from pymeshdb.api.installs_api import InstallsApi
@@ -11,6 +10,8 @@ from pymeshdb.models.building import Building
 from pymeshdb.models.install import Install
 from pymeshdb.models.node import Node
 
+from settings import secret
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -19,8 +20,8 @@ log = logging.getLogger("pano.meshdb_client")
 
 class MeshdbClient:
     def __init__(self):
-        self.host = os.environ["MESHDB_ENDPOINT"]
-        self.token = os.environ["MESHDB_TOKEN"]
+        self.host = secret("MESHDB_ENDPOINT")
+        self.token = secret("MESHDB_TOKEN")
         self.config = Configuration(
             host=self.host,
             access_token=self.token,

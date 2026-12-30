@@ -1,5 +1,4 @@
 import logging
-import os
 import uuid
 from pathlib import PurePosixPath
 
@@ -7,7 +6,7 @@ from minio import Minio
 from wand.image import Image as WandImage
 
 from models.image import Image
-from settings import GARAGE_BUCKET, GARAGE_SECURE, GARAGE_URL, WORKING_DIRECTORY
+from settings import GARAGE_BUCKET, GARAGE_SECURE, GARAGE_URL, WORKING_DIRECTORY, secret
 from storage import Storage
 
 logging.basicConfig(
@@ -19,10 +18,10 @@ log = logging.getLogger("pano.storage_minio")
 class StorageMinio(Storage):
     def __init__(self, bucket: str = GARAGE_BUCKET) -> None:
         log.info("Configuring Minio Storage...")
-        # Get env vars like this so that we crash if they're missing
+        # Read like this so we crash if a secret is missing
         garage_url = GARAGE_URL
-        garage_api_key = os.environ["GARAGE_API_KEY"]
-        garage_secret = os.environ["GARAGE_SECRET"]
+        garage_api_key = secret("GARAGE_API_KEY")
+        garage_secret = secret("GARAGE_SECRET")
         log.info("Loaded credentials.")
 
         self.bucket = bucket

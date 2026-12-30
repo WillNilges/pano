@@ -1,0 +1,35 @@
+when:
+  - event: [push, manual]
+    branch: [main]
+    instance: woodpecker.nycmesh.net
+
+matrix:
+  ENV: [prod3]
+
+depends_on:
+  - build_pano
+
+steps:
+  - name: deploy_pano
+    image: debian:trixie-slim
+    environment:
+      # To allow the agent to log into kube and deploy.
+      WOODPECKER_KEYCLOAK_CLIENT_SECRET:
+        from_secret: WOODPECKER_KEYCLOAK_CLIENT_SECRET
+
+      KUBE_MGR_IP:
+        from_secret: PROD3_MGR_IP
+      KUBE_CLUSTER_CA_DATA:
+        from_secret: PROD3_CLUSTER_CA_DATA
+    commands:
+      # debian:trixie-slim ships without curl, so bootstrap it before fetching.
+      - apt-get update && apt-get install -y curl
+      # Install helm, kubectl, kubelogin-oidc, and configure kube auth.
+      # Pinned to a specific commit in k8s-infra.
+      - curl -sSLo /tmp/woodpecker_configure_kubectl_install_helm.sh https://raw.githubusercontent.com/nycmeshnet/k8s-infra/489288e0429dba630135c24ab13cc11981ee3468/scripts/woodpecker_configure_kubectl_install_helm.sh
+      - bash /tmp/woodpecker_configure_kubectl_install_helm.sh
+
+      - cd infra/helm
+      - helm --namespace pano upgrade --install pano -f pano/values-${ENV}.yaml pano
+      - kubectl --namespace pano rollout restart deploy pano
+

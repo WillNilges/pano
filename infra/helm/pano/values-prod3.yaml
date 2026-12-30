@@ -1,0 +1,26 @@
+# prod3 values for the pano chart.
+#
+# NOTE: this file contains NO secrets. Everything secret is read from OpenBao
+# (kv/prod3/pano) by the agent injector. See values.yaml -> openbao.
+namespace: pano
+environment: prod3
+
+image:
+  repository: "registry.mesh.nycmesh.net/nycmeshnet/pano"
+  tag: "main"
+
+openbao:
+  enabled: true
+  role: prod3-pano
+  secretPath: kv/data/prod3/pano
+
+ingress:
+  enabled: true
+  className: "traefik"
+  annotations: {}
+  hosts:
+    - host: api.pano.nycmesh.net
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []

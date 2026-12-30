@@ -128,6 +128,16 @@ dev3 -n pano exec -it garage-0 -- /garage bucket allow \
 
 ### Setup in Kube
 
+```
+prod3 -n garage exec garage-0 -- /garage status
+prod3 -n garage get pvc
+prod3 -n garage exec garage-0 -- /garage layout assign -z prod3 -c <pvc_size>G <node_id>
+prod3 -n garage exec garage-0 -- /garage layout apply --version 1
+prod3 -n garage exec garage-0 -- /garage key create pano-app-key
+prod3 -n garage exec garage-0 -- /garage bucket create pano-bucket
+prod3 -n garage exec garage-0 -- /garage bucket allow --read --write --owner pano-bucket --key pano-app-key
+```
+
 Garage needs you to create a key with its API, so you'll have to deploy it, then
 go in and create the API key, and _then_ set it in GitHub.
 

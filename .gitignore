@@ -35,4 +35,4 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-
+**/secrets*.yaml
