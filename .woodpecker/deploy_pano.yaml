@@ -29,6 +29,6 @@ steps:
       - curl -sSLo /tmp/woodpecker_configure_kubectl_install_helm.sh https://raw.githubusercontent.com/nycmeshnet/k8s-infra/489288e0429dba630135c24ab13cc11981ee3468/scripts/woodpecker_configure_kubectl_install_helm.sh
       - bash /tmp/woodpecker_configure_kubectl_install_helm.sh
 
-      - cd helm
+      - cd infra/helm
       - helm --namespace pano upgrade --install pano -f pano/values-${ENV}.yaml pano
 
